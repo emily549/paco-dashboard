@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PACO — Task Intelligence Report · Jan–Feb 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.6;background:#f5f6f8;color:#1a1d27}
+.header{background:#fff;border-bottom:1px solid #e5e7ef;padding:0 36px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;height:60px}
+.header-left{display:flex;align-items:center;gap:20px}
+.logo{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;letter-spacing:.14em;color:#3b5bdb;background:#eef2ff;border:1px solid #c5d0f5;padding:5px 12px;border-radius:6px;text-transform:uppercase}
+.header-title{font-size:15px;font-weight:500;color:#1a1d27}
+.header-sub{font-size:11px;color:#8b90a7;margin-top:1px}
+.switcher{display:flex;border:1px solid #e5e7ef;border-radius:8px;overflow:hidden}
+.sw-btn{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;padding:8px 16px;border:none;background:#fff;color:#8b90a7;cursor:pointer;transition:all .15s;border-right:1px solid #e5e7ef}
+.sw-btn:last-child{border-right:none}
+.sw-btn:hover{background:#f5f6f8;color:#1a1d27}
+.sw-btn.active{background:#3b5bdb;color:#fff}
+.page{max-width:1380px;margin:0 auto;padding:28px 36px 60px}
+.view{display:none}
+.view.active{display:block}
+.sl{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#8b90a7;margin:32px 0 14px;display:flex;align-items:center;gap:10px}
+.sl::after{content:'';flex:1;height:1px;background:#e5e7ef}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{background:#fff;border:1px solid #e5e7ef;border-radius:12px;padding:20px 22px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--ac,#3b5bdb)}
+.kpi-lbl{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:#8b90a7;margin-bottom:8px}
+.kpi-val{font-size:30px;font-weight:300;color:#1a1d27;line-height:1.1}
+.kpi-val .u{font-size:15px;color:#8b90a7}
+.kpi-sub{font-size:11px;color:#8b90a7;margin-top:8px}
+.kpi-d{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-family:'DM Mono',monospace;font-weight:500;padding:2px 7px;border-radius:20px;margin-top:6px}
+.dd{background:#fff0f0;color:#c92a2a}
+.dg{background:#ebfbee;color:#2b8a3e}
+.dw{background:#fff9db;color:#e67700}
+.dn{background:#f0f1f5;color:#8b90a7}
+.card{background:#fff;border:1px solid #e5e7ef;border-radius:12px;padding:22px 24px}
+.ct{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#8b90a7;margin-bottom:16px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.util-bar{height:28px;border-radius:6px;overflow:hidden;display:flex;border:1px solid #e5e7ef}
+.util-seg{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;font-family:'DM Mono',monospace;padding:0 10px;white-space:nowrap;overflow:hidden}
+.util-legend{display:flex;gap:18px;margin-top:12px;flex-wrap:wrap}
+.ul-it{display:flex;align-items:center;gap:6px;font-size:12px;color:#8b90a7}
+.ul-sw{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+/* rank bars */
+.rl{display:flex;flex-direction:column;gap:9px}
+.rr{display:flex;align-items:center;gap:10px}
+.rl-lbl{font-size:12px;color:#3d4159;width:220px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rl-bg{flex:1;background:#f0f1f5;border-radius:4px;height:6px}
+.rl-fill{height:6px;border-radius:4px}
+.rl-val{font-size:11px;font-family:'DM Mono',monospace;color:#8b90a7;width:36px;text-align:right;flex-shrink:0}
+.rl-cnt{font-size:10px;color:#b0b4c8;width:30px;text-align:right;flex-shrink:0}
+/* badges */
+.badge{display:inline-block;font-size:10px;font-weight:500;font-family:'DM Mono',monospace;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.b-pa{background:#eef2ff;color:#3b5bdb;border:1px solid #c5d0f5}
+.b-va{background:#ebfbee;color:#2b8a3e;border:1px solid #b2f2bb}
+.b-runner{background:#fff9db;color:#e67700;border:1px solid #ffe066}
+.b-auto{background:#f8f0ff;color:#7048e8;border:1px solid #d0bfff}
+.b-bad{background:#fff0f0;color:#c92a2a;border:1px solid #ffa8a8}
+.b-warn{background:#fff9db;color:#e67700;border:1px solid #ffe066}
+.b-good{background:#ebfbee;color:#2b8a3e;border:1px solid #b2f2bb}
+/* lists */
+.ins-list{list-style:none}
+.ins-list li{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #f0f1f5;font-size:12px;gap:10px}
+.ins-list li:last-child{border-bottom:none}
+.ins-lbl{color:#5a5f79;flex:1}
+.ins-h{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;color:#1a1d27;white-space:nowrap}
+.ins-cnt{font-size:11px;color:#b0b4c8;min-width:40px;text-align:right}
+.act-list{list-style:none}
+.act-list li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #f0f1f5;font-size:12px;color:#5a5f79;line-height:1.5}
+.act-list li:last-child{border-bottom:none}
+.act-num{font-family:'DM Mono',monospace;font-size:10px;color:#3b5bdb;background:#eef2ff;border:1px solid #c5d0f5;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.act-num.warn{color:#e67700;background:#fff9db;border-color:#ffe066}
+.act-num.crit{color:#c92a2a;background:#fff0f0;border-color:#ffa8a8}
+.act-num.ok{color:#2b8a3e;background:#ebfbee;border-color:#b2f2bb}
+.act-text strong{color:#1a1d27;font-weight:500}
+.alert{border-radius:8px;padding:11px 14px;font-size:12px;margin-bottom:14px;display:flex;gap:8px;align-items:flex-start;line-height:1.5}
+.alert.yellow{background:#fff9db;border:1px solid #ffe066;color:#856404}
+.alert.red{background:#fff0f0;border:1px solid #ffa8a8;color:#c92a2a}
+.alert.green{background:#ebfbee;border:1px solid #b2f2bb;color:#2b8a3e}
+/* trend table */
+.tr-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #f0f1f5;font-size:12px}
+.tr-row:last-child{border-bottom:none}
+.tr-lbl{color:#5a5f79;flex:1}
+.tr-j{font-family:'DM Mono',monospace;font-size:11px;color:#8b90a7;width:52px;text-align:right}
+.tr-f{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;color:#1a1d27;width:52px;text-align:right}
+.tr-c{font-size:10px;font-family:'DM Mono',monospace;padding:1px 6px;border-radius:10px;width:58px;text-align:center}
+.cu{background:#fff0f0;color:#c92a2a}
+.cd{background:#ebfbee;color:#2b8a3e}
+.cn{background:#f0f1f5;color:#8b90a7}
+/* drilldown */
+.drill-block{border-bottom:1px solid #f0f1f5}
+.drill-block:last-child{border-bottom:none}
+.drill-hdr{display:flex;align-items:center;gap:10px;padding:9px 0;cursor:pointer;user-select:none}
+.drill-hdr:hover{opacity:.8}
+.drill-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.drill-nm{flex:1;font-size:13px;color:#1a1d27;font-weight:500}
+.drill-h{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;color:#1a1d27}
+.drill-pct{font-size:11px;color:#8b90a7;margin-left:2px}
+.drill-arr{font-size:10px;color:#8b90a7;width:12px}
+.drill-bar-bg{height:4px;background:#f0f1f5;border-radius:2px;margin-bottom:2px}
+.drill-bar-fill{height:4px;border-radius:2px}
+.drill-entries{display:none;padding:4px 0 10px 20px}
+.drill-entry{display:flex;gap:10px;padding:4px 0;border-bottom:1px solid #f5f6f8;font-size:12px}
+.drill-entry:last-child{border-bottom:none}
+.drill-eh{font-family:'DM Mono',monospace;font-size:11px;color:#8b90a7;width:36px;flex-shrink:0;text-align:right}
+.drill-ed{color:#5a5f79;line-height:1.4;flex:1}
+/* PA quality table */
+.pa-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pa-card{background:#fff;border:1px solid #e5e7ef;border-radius:12px;padding:18px 20px}
+.pa-name{font-size:14px;font-weight:500;color:#1a1d27;margin-bottom:4px}
+.pa-sub{font-size:11px;color:#8b90a7;margin-bottom:12px}
+.score-bar-bg{height:8px;background:#f0f1f5;border-radius:4px;margin:6px 0 10px}
+.score-bar-fill{height:8px;border-radius:4px;transition:width .5s}
+.pa-stat-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.pa-stat{background:#f5f6f8;border-radius:6px;padding:4px 10px;font-size:11px;font-family:'DM Mono',monospace;color:#5a5f79}
+.vague-list{list-style:none}
+.vague-list li{font-size:12px;color:#5a5f79;padding:4px 0;border-bottom:1px solid #f5f6f8;display:flex;gap:8px;align-items:flex-start}
+.vague-list li:last-child{border-bottom:none}
+.vague-desc{flex:1;color:#c92a2a;font-style:italic}
+.vague-h{font-family:'DM Mono',monospace;font-size:11px;color:#8b90a7;flex-shrink:0}
+/* quality score pill */
+.qs{display:inline-block;font-size:10px;font-weight:500;font-family:'DM Mono',monospace;padding:2px 7px;border-radius:20px}
+.qs-1{background:#fff0f0;color:#c92a2a;border:1px solid #ffa8a8}
+.qs-2{background:#fff9db;color:#e67700;border:1px solid #ffe066}
+.qs-3{background:#f0f1f5;color:#5a5f79;border:1px solid #d0d4e0}
+.qs-4{background:#eef2ff;color:#3b5bdb;border:1px solid #c5d0f5}
+.qs-5{background:#ebfbee;color:#2b8a3e;border:1px solid #b2f2bb}
+.footer{margin-top:48px;padding-top:18px;border-top:1px solid #e5e7ef;font-size:11px;font-family:'DM Mono',monospace;color:#b0b4c8;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+@media(max-width:1100px){.kpi-grid,.g4{grid-template-columns:1fr 1fr}.g2,.g3,.pa-grid{grid-template-columns:1fr}}
+@media(max-width:700px){.page{padding:16px}.header{padding:0 16px}.kpi-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-left">
+    <div class="logo">PACO</div>
+    <div>
+      <div class="header-title">Task Intelligence Report</div>
+      <div class="header-sub">Jan–Feb 2026 · Clockify export · Billable tasks · Internal overhead · PA logging quality</div>
+    </div>
+  </div>
+  <div class="switcher">
+    <button class="sw-btn active" onclick="sv('jan',this)">January</button>
+    <button class="sw-btn" onclick="sv('feb',this)">February</button>
+    <button class="sw-btn" onclick="sv('cmp',this)">Jan vs Feb →</button>
+    <button class="sw-btn" onclick="sv('pa',this)">PA logging quality</button>
+  </div>
+</header>
+<main class="page">
+
+<!-- ═══════════════════ JANUARY ═══════════════════ -->
+<div class="view active" id="view-jan">
+  <div class="sl">January 2026 — headline metrics</div>
+  <div class="kpi-grid">
+    <div class="kpi" style="--ac:#3b5bdb"><div class="kpi-lbl">Total hours logged</div><div class="kpi-val">2,165<span class="u">h</span></div><div class="kpi-sub">3,684 time entries · 148 clients</div></div>
+    <div class="kpi" style="--ac:#2b8a3e"><div class="kpi-lbl">Client-facing hours</div><div class="kpi-val" style="color:#2b8a3e">1,501<span class="u">h</span></div><div class="kpi-sub">69.3% of all logged time</div></div>
+    <div class="kpi" style="--ac:#c92a2a"><div class="kpi-lbl">Internal overhead</div><div class="kpi-val" style="color:#c92a2a">664<span class="u">h</span></div><div class="kpi-sub">30.7% — meetings, admin, ops</div></div>
+    <div class="kpi" style="--ac:#e67700"><div class="kpi-lbl">Description quality</div><div class="kpi-val" style="color:#e67700">4.1<span class="u">/5</span></div><div class="kpi-sub">18.6% entries poor quality (≤2/5)</div></div>
+  </div>
+
+  <div class="sl">Time split</div>
+  <div class="card">
+    <div class="util-bar">
+      <div class="util-seg" style="width:69.3%;background:#3b5bdb;color:#fff;">69.3% client-facing — 1,501h</div>
+      <div class="util-seg" style="width:30.7%;background:#e03131;color:#fff;">30.7% internal overhead — 664h</div>
+    </div>
+    <div class="util-legend">
+      <div class="ul-it"><div class="ul-sw" style="background:#3b5bdb"></div>Client-facing — hours logged against a client</div>
+      <div class="ul-it"><div class="ul-sw" style="background:#e03131"></div>Internal overhead — PACO ops, meetings, admin, training</div>
+    </div>
+  </div>
+
+  <div class="sl">Top 20 recurring task types — January (from descriptions, not project names)</div>
+  <div class="g2">
+    <div class="card">
+      <div class="ct">By total hours</div>
+      <div class="rl" id="janTop20hrs"></div>
+    </div>
+    <div class="card">
+      <div class="ct">By frequency (entry count)</div>
+      <div class="rl" id="janTop20cnt"></div>
+    </div>
+  </div>
+
+  <div class="sl">Client-facing billable tasks — January</div>
+  <div class="g2">
+    <div class="card">
+      <div class="ct">Task types by hours</div>
+      <div style="position:relative;height:310px"><canvas id="janBillChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ct">All client-facing task families</div>
+      <div class="rl" id="janBillRanks"></div>
+    </div>
+  </div>
+
+  <div class="sl">Internal overhead tasks — January</div>
+  <div class="alert yellow">⚠ <strong>664h</strong> (30.7%) logged to internal PACO work. Top 3 buckets — Internal Admin (138h), Team Meetings (117h), Accounting & Invoicing (110h) — account for 55% of overhead. Click any row to expand and see what's inside.</div>
+  <div class="g2">
+    <div class="card">
+      <div class="ct">Overhead by bucket</div>
+      <div style="position:relative;height:280px"><canvas id="janUnbillChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ct">Top 5 unbillable activities — click to expand</div>
+      <div id="janUnbillDrill"></div>
+    </div>
+  </div>
+
+  <div class="sl">Recurring tasks &amp; actions — January</div>
+  <div class="g2">
+    <div class="card">
+      <div class="ct">Top recurring client-facing tasks</div>
+      <ul class="ins-list" id="janIns"></ul>
+    </div>
+    <div class="card">
+      <div class="ct">Immediate actions for February</div>
+      <ul class="act-list" id="janAct"></ul>
+    </div>
+  </div>
+
+  <div class="sl">Route guidance — January</div>
+  <div class="g3">
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><span class="badge b-va">VA</span><span style="font-size:12px;font-weight:500">Reroute to VA</span></div>
+      <ul style="list-style:none">
+        <li style="font-size:12px;color:#5a5f79;padding:5px 0;border-bottom:1px solid #f0f1f5">Restaurant &amp; hotel reservations with clear brief</li>
+        <li style="font-size:12px;color:#5a5f79;padding:5px 0;border-bottom:1px solid #f0f1f5">Chase / follow-up communications (no client context)</li>
+        <li style="font-size:12px;color:#5a5f79;padding:5px 0;border-bottom:1px solid #f0f1f5">Invoice scanning, filing &amp; sending to accountant</li>
+        <li style="font-size:12px;color:#5a5f79;padding:5px 0;border-bottom:1px solid #f0f1f5">Trello / task board updates</li>
+        <li style="font-size:12px;color:#5a5f79;padding:5px 0">Supplier &amp; vendor research without approval loop</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><span class="badge b-runner">Runner</span><span style="font-size:12px;font-weight:500">Reroute to Runner</span></div>
+      <ul style="list-style:none">
+        <li style="font-size:12px;color:#5a5f79;padding:5px 0;border-bottom:1px solid #f0f1f5">Package collection, sorting &amp; dispatch</li>
+        <li style="font-size:12px;color:#5a5f79;padding:5px 0;border-bottom:1px solid #f0f1f5">Document collection &amp; delivery</li>
+        <li style="font-size:12px;color:#5a5f79;padding:5px 0;border-bottom:1px solid #f0f1f5">Grocery &amp; supplies shopping</li>
+        <li style="font-size:12px;color:#5a5f79;padding:5px 0;border-bottom:1px solid #f0f1f5">In-person property / vendor visits</li>
+        <li style="font-size:12px;color:#5a5f79;padding:5px 0">Post office &amp; courier drop-offs</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><span class="badge b-auto">Automate</span><span style="font-size:12px;font-weight:500">Automate / SOP</span></div>
+      <ul style="list-style:none">
+        <li style="font-size:12px;color:#5a5f79;padding:5px 0;border-bottom:1px solid #f0f1f5">Clockify usage reports → Zapier auto-send</li>
+        <li style="font-size:12px;color:#5a5f79;padding:5px 0;border-bottom:1px solid #f0f1f5">Invoice scanning → shared inbox auto-forward</li>
+        <li style="font-size:12px;color:#5a5f79;padding:5px 0;border-bottom:1px solid #f0f1f5">Membership renewal reminders</li>
+        <li style="font-size:12px;color:#5a5f79;padding:5px 0">Weekly client status forms → auto-populate</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ FEBRUARY ═══════════════════ -->
+<div class="view" id="view-feb">
+  <div class="sl">February 2026 — headline metrics</div>
+  <div class="kpi-grid">
+    <div class="kpi" style="--ac:#3b5bdb"><div class="kpi-lbl">Total hours logged</div><div class="kpi-val">2,064<span class="u">h</span></div><div class="kpi-sub">3,293 entries · 151 clients</div><div class="kpi-d dd">▼ −101h vs Jan</div></div>
+    <div class="kpi" style="--ac:#e67700"><div class="kpi-lbl">Client-facing hours</div><div class="kpi-val" style="color:#e67700">1,326<span class="u">h</span></div><div class="kpi-sub">64.2% of all logged time</div><div class="kpi-d dd">▼ −175h vs Jan</div></div>
+    <div class="kpi" style="--ac:#c92a2a"><div class="kpi-lbl">Internal overhead</div><div class="kpi-val" style="color:#c92a2a">737<span class="u">h</span></div><div class="kpi-sub">35.7% of logged time</div><div class="kpi-d dd">▲ +73h vs Jan</div></div>
+    <div class="kpi" style="--ac:#c92a2a"><div class="kpi-lbl">Description quality</div><div class="kpi-val" style="color:#c92a2a">3.9<span class="u">/5</span></div><div class="kpi-sub">23.0% entries poor quality (≤2/5)</div><div class="kpi-d dd">▼ worse than Jan</div></div>
+  </div>
+
+  <div class="sl">Time split</div>
+  <div class="card">
+    <div class="util-bar">
+      <div class="util-seg" style="width:64.2%;background:#3b5bdb;color:#fff;">64.2% client-facing — 1,326h</div>
+      <div class="util-seg" style="width:35.7%;background:#e03131;color:#fff;">35.7% internal overhead — 737h</div>
+    </div>
+    <div class="util-legend">
+      <div class="ul-it"><div class="ul-sw" style="background:#3b5bdb"></div>Client-facing — hours logged against a client</div>
+      <div class="ul-it"><div class="ul-sw" style="background:#e03131"></div>Internal overhead — PACO ops, meetings, admin, training</div>
+    </div>
+  </div>
+
+  <div class="sl">Top 20 recurring task types — February (from descriptions, not project names)</div>
+  <div class="g2">
+    <div class="card">
+      <div class="ct">By total hours</div>
+      <div class="rl" id="febTop20hrs"></div>
+    </div>
+    <div class="card">
+      <div class="ct">By frequency (entry count)</div>
+      <div class="rl" id="febTop20cnt"></div>
+    </div>
+  </div>
+
+  <div class="sl">Client-facing billable tasks — February</div>
+  <div class="g2">
+    <div class="card">
+      <div class="ct">Task types by hours</div>
+      <div style="position:relative;height:310px"><canvas id="febBillChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ct">All client-facing task families</div>
+      <div class="rl" id="febBillRanks"></div>
+    </div>
+  </div>
+
+  <div class="sl">Internal overhead tasks — February</div>
+  <div class="alert red">⚠ Internal overhead rose to <strong>737h (35.7%)</strong> — up from 664h in Jan. Key drivers: LBB→Notion migration (19.8h one-off), Team Meetings +9h, PACO Ops +41h. Structural overhead (excluding one-offs) still grew ~54h.</div>
+  <div class="g2">
+    <div class="card">
+      <div class="ct">Overhead by bucket</div>
+      <div style="position:relative;height:280px"><canvas id="febUnbillChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ct">Top 5 unbillable activities — click to expand</div>
+      <div id="febUnbillDrill"></div>
+    </div>
+  </div>
+
+  <div class="sl">Recurring tasks &amp; actions — February</div>
+  <div class="g2">
+    <div class="card">
+      <div class="ct">Top recurring client-facing tasks</div>
+      <ul class="ins-list" id="febIns"></ul>
+    </div>
+    <div class="card">
+      <div class="ct">Observations &amp; actions for March</div>
+      <ul class="act-list" id="febAct"></ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ COMPARE ═══════════════════ -->
+<div class="view" id="view-cmp">
+  <div class="sl">Month-on-month overview</div>
+  <div class="kpi-grid">
+    <div class="kpi" style="--ac:#8b90a7">
+      <div class="kpi-lbl">Total hours</div>
+      <div style="display:flex;align-items:baseline;gap:10px;margin:4px 0">
+        <span style="font-size:22px;font-weight:300;color:#8b90a7">2,165h</span>
+        <span style="font-size:13px;color:#8b90a7">→</span>
+        <span style="font-size:22px;font-weight:300;color:#1a1d27">2,064h</span>
+      </div>
+      <div class="kpi-d dd" style="display:inline-flex">▼ −101h (−4.7%)</div>
+    </div>
+    <div class="kpi" style="--ac:#e67700">
+      <div class="kpi-lbl">Client-facing hours</div>
+      <div style="display:flex;align-items:baseline;gap:10px;margin:4px 0">
+        <span style="font-size:22px;font-weight:300;color:#8b90a7">1,501h</span>
+        <span style="font-size:13px;color:#8b90a7">→</span>
+        <span style="font-size:22px;font-weight:300;color:#e67700">1,326h</span>
+      </div>
+      <div class="kpi-d dd" style="display:inline-flex">▼ −175h · 69.3% → 64.2%</div>
+    </div>
+    <div class="kpi" style="--ac:#c92a2a">
+      <div class="kpi-lbl">Internal overhead</div>
+      <div style="display:flex;align-items:baseline;gap:10px;margin:4px 0">
+        <span style="font-size:22px;font-weight:300;color:#8b90a7">664h</span>
+        <span style="font-size:13px;color:#8b90a7">→</span>
+        <span style="font-size:22px;font-weight:300;color:#c92a2a">737h</span>
+      </div>
+      <div class="kpi-d dd" style="display:inline-flex">▲ +73h · 30.7% → 35.7%</div>
+    </div>
+    <div class="kpi" style="--ac:#c92a2a">
+      <div class="kpi-lbl">Logging quality</div>
+      <div style="display:flex;align-items:baseline;gap:10px;margin:4px 0">
+        <span style="font-size:22px;font-weight:300;color:#8b90a7">4.1</span>
+        <span style="font-size:13px;color:#8b90a7">→</span>
+        <span style="font-size:22px;font-weight:300;color:#c92a2a">3.9</span>
+      </div>
+      <div class="kpi-d dd" style="display:inline-flex">▼ quality declining</div>
+    </div>
+  </div>
+
+  <div class="sl">Client-facing task trends</div>
+  <div class="g2">
+    <div class="card">
+      <div style="position:relative;height:320px"><canvas id="cmpBillChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ct">Task family trends</div>
+      <div class="tr-row" style="border-bottom:1px solid #e5e7ef;padding-bottom:6px;margin-bottom:4px">
+        <span class="tr-lbl" style="font-weight:500;color:#1a1d27">Task family</span>
+        <span class="tr-j" style="font-weight:600;color:#8b90a7">Jan</span>
+        <span class="tr-f" style="font-weight:600">Feb</span>
+        <span class="tr-c" style="font-weight:600;background:none;color:#8b90a7">Change</span>
+      </div>
+      <div class="tr-row"><span class="tr-lbl">Package collection & delivery</span><span class="tr-j">103h</span><span class="tr-f">101h</span><span class="tr-c cn">Stable</span></div>
+      <div class="tr-row"><span class="tr-lbl">Utility setup & management</span><span class="tr-j">77h</span><span class="tr-f">81h</span><span class="tr-c cu">+5%</span></div>
+      <div class="tr-row"><span class="tr-lbl">Chase / follow-up comms</span><span class="tr-j">68h</span><span class="tr-f">54h</span><span class="tr-c cd">−21%</span></div>
+      <div class="tr-row"><span class="tr-lbl">Bank account management</span><span class="tr-j">48h</span><span class="tr-f">41h</span><span class="tr-c cd">−15%</span></div>
+      <div class="tr-row"><span class="tr-lbl">Membership management</span><span class="tr-j">29h</span><span class="tr-f">46h</span><span class="tr-c cu">+59% ↑</span></div>
+      <div class="tr-row"><span class="tr-lbl">Home maintenance coordination</span><span class="tr-j">30h</span><span class="tr-f">18h</span><span class="tr-c cd">−42%</span></div>
+      <div class="tr-row"><span class="tr-lbl">Flight booking</span><span class="tr-j">31h</span><span class="tr-f">18h</span><span class="tr-c cd">−41%</span></div>
+      <div class="tr-row"><span class="tr-lbl">Contract drafting & review</span><span class="tr-j">24h</span><span class="tr-f">39h</span><span class="tr-c cu">+63% ↑</span></div>
+      <div class="tr-row"><span class="tr-lbl">Health check-up coordination</span><span class="tr-j">37h</span><span class="tr-f">22h</span><span class="tr-c cd">−42%</span></div>
+      <div class="tr-row"><span class="tr-lbl">Accounting & bookkeeping (client)</span><span class="tr-j">27h</span><span class="tr-f">28h</span><span class="tr-c cn">Stable</span></div>
+      <div class="tr-row"><span class="tr-lbl">Landlord / rental comms</span><span class="tr-j">31h</span><span class="tr-f">11h</span><span class="tr-c cd">−64%</span></div>
+      <div class="tr-row"><span class="tr-lbl">Property viewing arrangement</span><span class="tr-j">16h</span><span class="tr-f">23h</span><span class="tr-c cu">+44% ↑</span></div>
+      <div class="tr-row"><span class="tr-lbl">Medical appointment booking</span><span class="tr-j">10h</span><span class="tr-f">21h</span><span class="tr-c cu">+110% ↑</span></div>
+      <div class="tr-row"><span class="tr-lbl">Restaurant reservation</span><span class="tr-j">3h</span><span class="tr-f">6h</span><span class="tr-c cu">+100%</span></div>
+    </div>
+  </div>
+
+  <div class="sl">Internal overhead trends</div>
+  <div class="g2">
+    <div class="card">
+      <div style="position:relative;height:260px"><canvas id="cmpUnbillChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ct">Overhead task trends</div>
+      <div class="tr-row" style="border-bottom:1px solid #e5e7ef;padding-bottom:6px;margin-bottom:4px">
+        <span class="tr-lbl" style="font-weight:500;color:#1a1d27">Overhead bucket</span>
+        <span class="tr-j" style="font-weight:600;color:#8b90a7">Jan</span>
+        <span class="tr-f" style="font-weight:600">Feb</span>
+        <span class="tr-c" style="font-weight:600;background:none;color:#8b90a7">Change</span>
+      </div>
+      <div class="tr-row"><span class="tr-lbl">Internal admin & day organisation</span><span class="tr-j">138h</span><span class="tr-f">163h</span><span class="tr-c cu">+18%</span></div>
+      <div class="tr-row"><span class="tr-lbl">Team meetings (weekly + 1:1s)</span><span class="tr-j">117h</span><span class="tr-f">126h</span><span class="tr-c cu">+8%</span></div>
+      <div class="tr-row"><span class="tr-lbl">Accounting & invoicing (internal)</span><span class="tr-j">110h</span><span class="tr-f">95h</span><span class="tr-c cd">−13% ✓</span></div>
+      <div class="tr-row"><span class="tr-lbl">Client pipeline & CRM</span><span class="tr-j">104h</span><span class="tr-f">94h</span><span class="tr-c cd">−10% ✓</span></div>
+      <div class="tr-row"><span class="tr-lbl">PACO ops & projects</span><span class="tr-j">63h</span><span class="tr-f">104h</span><span class="tr-c cu">+65% ↑</span></div>
+      <div class="tr-row"><span class="tr-lbl">Internal communications</span><span class="tr-j">55h</span><span class="tr-f">54h</span><span class="tr-c cn">Stable</span></div>
+      <div class="tr-row"><span class="tr-lbl">Recruitment & HR</span><span class="tr-j">32h</span><span class="tr-f">31h</span><span class="tr-c cn">Stable</span></div>
+      <div class="tr-row"><span class="tr-lbl">Marketing & brand</span><span class="tr-j">11h</span><span class="tr-f">22h</span><span class="tr-c cu">+100%</span></div>
+      <div class="tr-row"><span class="tr-lbl">Training & knowledge base</span><span class="tr-j">18h</span><span class="tr-f">21h</span><span class="tr-c cn">+17%</span></div>
+      <div class="tr-row"><span class="tr-lbl">Automations & Zapier tooling</span><span class="tr-j">0h</span><span class="tr-f" style="color:#2b8a3e">8h</span><span class="tr-c cd">NEW ✓</span></div>
+    </div>
+  </div>
+
+  <div class="sl">Strategic observations</div>
+  <div class="g2">
+    <div class="card">
+      <div class="ct">What the task data tells us</div>
+      <ul class="act-list">
+        <li><span class="act-num crit">!</span><span class="act-text"><strong>Package & utility management are PACO's most time-intensive recurring task types.</strong> 100–103h/month each. Both are highly repeatable and need SOPs. Package intake → client notification → runner dispatch should be a documented flow.</span></li>
+        <li><span class="act-num crit">!</span><span class="act-text"><strong>Membership & contract tasks are surging.</strong> Memberships +59% (29h → 46h), contracts +63% (24h → 39h) in February. Both signal growing client base complexity. Templates and standard approval flows needed urgently.</span></li>
+        <li><span class="act-num crit">!</span><span class="act-text"><strong>Medical appointment booking doubled.</strong> 10h → 21h. A structured medical appointment SOP (clinic search → call → book → confirm → remind client) would halve the time per task.</span></li>
+        <li><span class="act-num ok">✓</span><span class="act-text"><strong>Chase & follow-up comms declined 21%.</strong> This may mean tasks are being completed faster or communication is improving. Worth monitoring — if it drops further, it may mean follow-ups aren't happening.</span></li>
+        <li><span class="act-num ok">✓</span><span class="act-text"><strong>Internal accounting overhead fell 13%.</strong> First positive automation signal. 110h → 95h. Continue and target ≤55h by Q2.</span></li>
+        <li><span class="act-num warn">!</span><span class="act-text"><strong>Description quality worsened in February.</strong> Poor quality entries rose from 18.6% to 23.0%. With growing team size, logging discipline is slipping. Address at the team level before March.</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="ct">KPI tracker — target vs actual</div>
+      <div class="tr-row" style="border-bottom:1px solid #e5e7ef;padding-bottom:6px;margin-bottom:4px">
+        <span class="tr-lbl" style="font-weight:500;color:#1a1d27">KPI</span>
+        <span class="tr-j" style="font-weight:600;color:#8b90a7">Jan</span>
+        <span class="tr-f" style="font-weight:600">Feb</span>
+        <span class="tr-c" style="font-weight:600;background:none;color:#8b90a7">Target</span>
+      </div>
+      <div class="tr-row"><span class="tr-lbl">Client-facing %</span><span class="tr-j">69.3%</span><span class="tr-f" style="color:#c92a2a">64.2%</span><span class="tr-c cu">≥75%</span></div>
+      <div class="tr-row"><span class="tr-lbl">Internal overhead %</span><span class="tr-j">30.7%</span><span class="tr-f" style="color:#c92a2a">35.7%</span><span class="tr-c cu">≤25%</span></div>
+      <div class="tr-row"><span class="tr-lbl">Accounting overhead</span><span class="tr-j">110h</span><span class="tr-f">95h</span><span class="tr-c cd">≤55h</span></div>
+      <div class="tr-row"><span class="tr-lbl">Team meetings</span><span class="tr-j">117h</span><span class="tr-f" style="color:#c92a2a">126h</span><span class="tr-c cu">≤90h</span></div>
+      <div class="tr-row"><span class="tr-lbl">Description quality score</span><span class="tr-j">4.1/5</span><span class="tr-f" style="color:#c92a2a">3.9/5</span><span class="tr-c cu">≥4.5/5</span></div>
+      <div class="tr-row"><span class="tr-lbl">Poor quality entries %</span><span class="tr-j">18.6%</span><span class="tr-f" style="color:#c92a2a">23.0%</span><span class="tr-c cu">≤10%</span></div>
+      <div class="tr-row"><span class="tr-lbl">Automations investment</span><span class="tr-j">0h</span><span class="tr-f" style="color:#2b8a3e">8h</span><span class="tr-c cd">Grow ↑</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ PA LOGGING QUALITY ═══════════════════ -->
+<div class="view" id="view-pa">
+  <div class="sl">Important note on PA data</div>
+  <div class="alert yellow">⚠ The Clockify summary export has <strong>no User/PA column</strong>. PA identity is extracted from project names that are explicitly named after a PA (e.g. "Jurema Task", "Isabel task", "Emily Hilton task", "Aleksandra J") — these are the only entries that can be attributed with certainty. The rest of the team's work is logged under shared project names with no individual attribution. <strong>Fix: switch to the Clockify detailed export, or add a custom User field to all future exports.</strong> This will unlock full per-PA reporting from March onwards.</div>
+
+  <div class="sl">PA profiles — identified from named projects</div>
+  <div id="paCardsGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px"></div>
+
+  <div class="sl">Description quality — scoring rubric &amp; examples</div>
+  <div class="g4">
+    <div class="card">
+      <div class="ct">Score rubric</div>
+      <div style="display:flex;flex-direction:column;gap:7px;font-size:12px">
+        <div style="display:flex;gap:8px;align-items:center"><span class="qs qs-1">0–1</span><span style="color:#5a5f79">Placeholder, single vague word, or no context</span></div>
+        <div style="display:flex;gap:8px;align-items:center"><span class="qs qs-2">2</span><span style="color:#5a5f79">2–3 words, object named but no action or outcome</span></div>
+        <div style="display:flex;gap:8px;align-items:center"><span class="qs qs-3">3</span><span style="color:#5a5f79">Adequate — action is clear but entity or context missing</span></div>
+        <div style="display:flex;gap:8px;align-items:center"><span class="qs qs-4">4</span><span style="color:#5a5f79">Good — action + named entity or specific context</span></div>
+        <div style="display:flex;gap:8px;align-items:center"><span class="qs qs-5">5</span><span style="color:#5a5f79">Excellent — action + entity + outcome or status detail</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct">Poor examples (score 1–2)</div>
+      <ul style="list-style:none">
+        <li style="font-size:12px;color:#c92a2a;padding:5px 0;border-bottom:1px solid #f0f1f5">"Organizing the day and tasks" — 13.7h (Jurema, Jan)</li>
+        <li style="font-size:12px;color:#c92a2a;padding:5px 0;border-bottom:1px solid #f0f1f5">"Nanny" — 1.2h (Emily Hilton, Feb)</li>
+        <li style="font-size:12px;color:#c92a2a;padding:5px 0;border-bottom:1px solid #f0f1f5">"Speakers" — 0.7h (Aleksandra J, Jan)</li>
+        <li style="font-size:12px;color:#c92a2a;padding:5px 0;border-bottom:1px solid #f0f1f5">"..." — 0.2h (Jurema, Jan)</li>
+        <li style="font-size:12px;color:#c92a2a;padding:5px 0">"Car hire" — 0.7h (Emily Hilton, Jan)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="ct">Good examples (score 4–5)</div>
+      <ul style="list-style:none">
+        <li style="font-size:12px;color:#2b8a3e;padding:5px 0;border-bottom:1px solid #f0f1f5">"Collect Clinics for Jared — Dermatologist &amp; Ophthalmologist" (Isabel)</li>
+        <li style="font-size:12px;color:#2b8a3e;padding:5px 0;border-bottom:1px solid #f0f1f5">"DHL Shipment — organising shipping &amp; payment, confirming details" (Aleksandra J)</li>
+        <li style="font-size:12px;color:#2b8a3e;padding:5px 0;border-bottom:1px solid #f0f1f5">"Electrical Repairs: Waterproofing &amp; Panel Restoration" (Célia)</li>
+        <li style="font-size:12px;color:#2b8a3e;padding:5px 0;border-bottom:1px solid #f0f1f5">"Skipper Research — Emily Task" (Emily Hilton)</li>
+        <li style="font-size:12px;color:#2b8a3e;padding:5px 0">"Meal Prep Service Google Sheet — Jared" (Isabel)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="ct">Required improvement: the formula</div>
+      <div style="font-size:12px;color:#5a5f79;line-height:1.7">
+        Every entry must follow:<br>
+        <strong style="color:#1a1d27">ACTION + ENTITY + STATUS/OUTCOME</strong><br><br>
+        <span style="color:#c92a2a">✗ "House visit" (8.5h)</span><br>
+        <span style="color:#2b8a3e">✓ "House visit — open door issue, Tim Snijder, resolved with building manager"</span><br><br>
+        <span style="color:#c92a2a">✗ "Clients Payments" (10.7h)</span><br>
+        <span style="color:#2b8a3e">✓ "Stripe reconciliation — charging Q4 overages for 12 clients, 3 pending"</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="sl">Actions to improve logging quality</div>
+  <div class="card">
+    <ul class="act-list">
+      <li><span class="act-num crit">1</span><span class="act-text"><strong>Add the User column to Clockify exports immediately.</strong> Switch to the detailed export or add a custom User field. This is the single most important reporting fix — without it, only 5 PAs out of the full team can be individually attributed. Every other PA's work is invisible at an individual level.</span></li>
+      <li><span class="act-num crit">2</span><span class="act-text"><strong>Jurema: "Organizing the day and tasks" — 13.7h (Jan) and 11.4h (Feb).</strong> This is the largest single poor-quality entry in both months combined. A single vague label covering ~25h over two months provides zero operational intelligence. Must be broken into specific tasks: which clients, what was actioned, what was resolved.</span></li>
+      <li><span class="act-num crit">3</span><span class="act-text"><strong>Ban placeholder entries team-wide: "Add later", "Org", "Task Organization", "ad", "...".</strong> These appeared in February and represent hours that can never be categorised. Any entry over 15 minutes must have a real description. Make this a hard rule in the onboarding checklist.</span></li>
+      <li><span class="act-num warn">4</span><span class="act-text"><strong>Use Isabel as the positive benchmark.</strong> Isabel scored 4.67/5 in February with zero poor entries. Every entry names the client, the task, and enough context to understand exactly what was done. Share Isabel's entries as the logging standard at the next team meeting.</span></li>
+      <li><span class="act-num warn">5</span><span class="act-text"><strong>Enforce the description formula: ACTION + ENTITY + OUTCOME.</strong> Not "House visit" → "House visit — open door issue, Tim Snijder, resolved with building manager". Not "Nanny" → "Nanny search — contacted 3 agencies, sent brief to Bright Horizons, awaiting responses". This formula should be in the PACO manual and reviewed in 1:1s.</span></li>
+      <li><span class="act-num ok">6</span><span class="act-text"><strong>Emily Hilton improved significantly Feb vs Jan (3.14 → 4.00).</strong> Recognise this improvement publicly. When quality improvement is visible in the data, calling it out reinforces the behaviour across the whole team.</span></li>
+    </ul>
+  </div>
+</div>
+
+<div class="footer">
+  <span>Source: Clockify exports Jan 2026 (3,684 entries) · Feb 2026 (3,293 entries) · Task-level description analysis</span>
+  <span>No User column in export · PA identity inferred from project names &amp; descriptions · Routes are inferred</span>
+</div>
+</main>
+<script>
+const gc='rgba(0,0,0,0.05)',tc='#b0b4c8';
+function sv(id,el){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  document.querySelectorAll('.sw-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+/* ── TOP 20 RECURRING TASKS ── */
+const janTop20=[
+  {n:'Package collection & delivery',      h:103.4, c:212, col:'#e67700'},
+  {n:'Utility setup & management (EDP/MEO/EPAL)',h:76.5, c:157, col:'#3b5bdb'},
+  {n:'Chase / follow-up communications',   h:67.6, c:236, col:'#7048e8'},
+  {n:'Task list & Trello board management',h:72.0, c:116, col:'#74c0fc'},
+  {n:'Bank account & statement management',h:47.5, c:65,  col:'#0ca678'},
+  {n:'Membership & subscription management',h:28.7,c:45,  col:'#e64980'},
+  {n:'Home maintenance coordination',      h:30.0, c:68,  col:'#2b8a3e'},
+  {n:'Flight booking & management',        h:30.9, c:39,  col:'#a9e34b'},
+  {n:'Health check-up booking & follow-up',h:36.8, c:78,  col:'#f59f00'},
+  {n:'Landlord / rental communication',    h:31.2, c:26,  col:'#da77f2'},
+  {n:'Accounting & bookkeeping (client)',  h:27.3, c:44,  col:'#63e6be'},
+  {n:'Contract drafting & review',         h:24.3, c:39,  col:'#ff6b6b'},
+  {n:'Invoice processing & filing',        h:27.0, c:55,  col:'#ffa94d'},
+  {n:'Train / taxi / transfer booking',    h:17.6, c:46,  col:'#748ffc'},
+  {n:'Medical appointment booking',        h:10.0, c:24,  col:'#f783ac'},
+  {n:'Property viewing arrangement',       h:16.0, c:8,   col:'#66d9e8'},
+  {n:'Vendor / supplier research',         h:9.0,  c:11,  col:'#69db7c'},
+  {n:'Calendar management & scheduling',   h:9.3,  c:10,  col:'#ffe066'},
+  {n:'Prescription & pharmacy coordination',h:9.0, c:14,  col:'#ff8787'},
+  {n:'School / nursery / tutor research',  h:6.9,  c:7,   col:'#b197fc'},
+];
+const febTop20=[
+  {n:'Package collection & delivery',      h:100.8,c:170, col:'#e67700'},
+  {n:'Utility setup & management (EDP/MEO/EPAL)',h:81.3,c:138,col:'#3b5bdb'},
+  {n:'Chase / follow-up communications',   h:54.1, c:157, col:'#7048e8'},
+  {n:'Task list & Trello board management',h:65.4, c:76,  col:'#74c0fc'},
+  {n:'Membership & subscription management',h:46.0,c:47,  col:'#e64980'},
+  {n:'Bank account & statement management',h:40.7, c:45,  col:'#0ca678'},
+  {n:'Contract drafting & review',         h:38.8, c:70,  col:'#ff6b6b'},
+  {n:'Accounting & bookkeeping (client)',  h:28.1, c:35,  col:'#63e6be'},
+  {n:'Property viewing arrangement',       h:23.0, c:18,  col:'#66d9e8'},
+  {n:'Health check-up booking & follow-up',h:21.5, c:41,  col:'#f59f00'},
+  {n:'Flight booking & management',        h:18.2, c:27,  col:'#a9e34b'},
+  {n:'Home maintenance coordination',      h:17.5, c:56,  col:'#2b8a3e'},
+  {n:'Train / taxi / transfer booking',    h:10.7, c:36,  col:'#748ffc'},
+  {n:'Medical appointment booking',        h:21.5, c:41,  col:'#f783ac'},
+  {n:'Invoice processing & filing',        h:12.0, c:28,  col:'#ffa94d'},
+  {n:'Email drafting & sending',           h:10.3, c:17,  col:'#da77f2'},
+  {n:'Calendar management & scheduling',   h:10.1, c:6,   col:'#ffe066'},
+  {n:'Restaurant reservation',             h:6.2,  c:12,  col:'#69db7c'},
+  {n:'Prescription & pharmacy coordination',h:7.0, c:12,  col:'#ff8787'},
+  {n:'Passport renewal coordination',      h:5.4,  c:11,  col:'#b197fc'},
+];
+
+// reorder by hours
+const febTop20sorted=[...febTop20].sort((a,b)=>b.h-a.h);
+const janTop20sorted=[...janTop20].sort((a,b)=>b.h-a.h);
+
+function buildTop20(data, hrsId, cntId) {
+  const byH = [...data].sort((a,b)=>b.h-a.h).slice(0,20);
+  const byCnt = [...data].sort((a,b)=>b.c-a.c).slice(0,20);
+  const maxH = byH[0].h, maxC = byCnt[0].c;
+  
+  document.getElementById(hrsId).innerHTML = byH.map(d=>`
+    <div class="rr">
+      <div class="rl-lbl" title="${d.n}">${d.n}</div>
+      <div class="rl-bg"><div class="rl-fill" style="width:${(d.h/maxH*100).toFixed(0)}%;background:${d.col}"></div></div>
+      <div class="rl-val">${d.h.toFixed(0)}h</div>
+      <div class="rl-cnt">×${d.c}</div>
+    </div>`).join('');
+  
+  document.getElementById(cntId).innerHTML = byCnt.map(d=>`
+    <div class="rr">
+      <div class="rl-lbl" title="${d.n}">${d.n}</div>
+      <div class="rl-bg"><div class="rl-fill" style="width:${(d.c/maxC*100).toFixed(0)}%;background:${d.col}"></div></div>
+      <div class="rl-cnt" style="width:40px;text-align:left;color:#3d4159">×${d.c}</div>
+      <div class="rl-val">${d.h.toFixed(0)}h</div>
+    </div>`).join('');
+}
+buildTop20(janTop20, 'janTop20hrs', 'janTop20cnt');
+buildTop20(febTop20, 'febTop20hrs', 'febTop20cnt');
+
+/* ── BILLABLE TASK DATA ── */
+const janBill=[
+  {n:'Package & mail management',  h:103, col:'#e67700'},
+  {n:'Utility management',         h:77,  col:'#3b5bdb'},
+  {n:'Chase / follow-up',          h:68,  col:'#7048e8'},
+  {n:'Home maintenance',           h:30,  col:'#2b8a3e'},
+  {n:'Flight booking',             h:31,  col:'#a9e34b'},
+  {n:'Bank & financial admin',     h:48,  col:'#0ca678'},
+  {n:'Health check-ups & medical', h:37,  col:'#f59f00'},
+  {n:'Membership management',      h:29,  col:'#e64980'},
+  {n:'Landlord / rental comms',    h:31,  col:'#da77f2'},
+  {n:'Accounting (client)',        h:27,  col:'#63e6be'},
+];
+const febBill=[
+  {n:'Package & mail management',  h:101, col:'#e67700'},
+  {n:'Utility management',         h:81,  col:'#3b5bdb'},
+  {n:'Chase / follow-up',          h:54,  col:'#7048e8'},
+  {n:'Membership management',      h:46,  col:'#e64980'},
+  {n:'Contract & legal admin',     h:39,  col:'#ff6b6b'},
+  {n:'Bank & financial admin',     h:41,  col:'#0ca678'},
+  {n:'Home maintenance',           h:18,  col:'#2b8a3e'},
+  {n:'Medical appointments',       h:21,  col:'#f59f00'},
+  {n:'Property viewings',          h:23,  col:'#66d9e8'},
+  {n:'Accounting (client)',        h:28,  col:'#63e6be'},
+];
+
+function buildBillRanks(data, elId) {
+  const maxH = Math.max(...data.map(d=>d.h));
+  document.getElementById(elId).innerHTML = data.map(d=>`
+    <div class="rr">
+      <div class="rl-lbl" title="${d.n}">${d.n}</div>
+      <div class="rl-bg"><div class="rl-fill" style="width:${(d.h/maxH*100).toFixed(0)}%;background:${d.col}"></div></div>
+      <div class="rl-val">${d.h}h</div>
+    </div>`).join('');
+}
+buildBillRanks(janBill,'janBillRanks');
+buildBillRanks(febBill,'febBillRanks');
+
+/* ── UNBILLABLE DRILL DATA ── */
+const janUnbill=[
+  {n:'Internal admin & day organisation',h:138,col:'#e03131',entries:[
+    {h:'24.8h',d:'Day organisation & inbox management — reading/sorting email, prioritising tasks each morning'},
+    {h:'14.2h',d:'Trello & task board updates — routine board maintenance across client boards'},
+    {h:'13.4h',d:'Client status forms & Clockify reports — weekly status updates, usage reports'},
+    {h:'11.4h',d:'Invoice filing & admin (mis-categorised — belongs in Accounting bucket)'},
+    {h:'8.4h', d:'Holiday sheets & HR admin — updating leave trackers, organising cover'},
+    {h:'7.8h', d:'PACO portal, Zapier & tech tools — error fixes, form updates, testing'},
+    {h:'7.2h', d:'Client integration & onboarding prep — Trello setup, intro calls, new client setup'},
+    {h:'6.1h', d:'PACO manual, SOPs & knowledge base — writing guides, pro tips, SOP updates'},
+    {h:'5.2h', d:'Partnerships & Google Reviews — follow-ups, dispute claims, commission tracking'},
+    {h:'5.0h', d:'Office management & facilities — supplies, waste management, upkeep'},
+  ]},
+  {n:'Team meetings (weekly + 1:1s)',    h:117,col:'#7048e8',entries:[
+    {h:'90.0h',d:'Team / Office weekly meetings — recurring company-wide team meetings'},
+    {h:'25.7h',d:'1:1 client check-ins and review meetings'},
+  ]},
+  {n:'Accounting & invoicing (internal)',h:110,col:'#f59f00',entries:[
+    {h:'109.8h',d:'Invoice reconciliation, payment tracking, Stripe management — PACO internal billing cycle. Consistently the highest single overhead bucket.'},
+  ]},
+  {n:'Client pipeline & CRM',            h:104,col:'#3b5bdb',entries:[
+    {h:'54.8h',d:'Mail Management Clients — tracking client pipeline, intake management, prospect follow-up'},
+    {h:'36.0h',d:'Client Management — Hubspot updates, CRM maintenance, status reporting'},
+    {h:'13.6h',d:'Sales / CRM — lead follow-ups, proposal writing, new client qualification'},
+  ]},
+  {n:'PACO ops & projects',              h:63, col:'#0ca678',entries:[
+    {h:'38.4h',d:'PACO internal projects — Portal development, website, new office sign, general company ops'},
+    {h:'19.0h',d:'Jurema Task — senior management specific tasks and projects'},
+    {h:'5.0h', d:'Emily Hilton task — management-level tasks and directives'},
+  ]},
+];
+const febUnbill=[
+  {n:'Internal admin & day organisation',h:163,col:'#e03131',entries:[
+    {h:'22.1h',d:'Day organisation & inbox management'},
+    {h:'19.8h',d:'LBB → Notion migration — ONE-OFF migration, should not recur in March'},
+    {h:'13.1h',d:'Invoice scanning & admin (mis-categorised — belongs in Accounting bucket)'},
+    {h:'9.8h', d:'Trello & task board updates'},
+    {h:'9.3h', d:'Client status forms & Clockify reports'},
+    {h:'7.4h', d:'Office management & supplies — ordering, phone setup, facilities upkeep'},
+    {h:'5.8h', d:'T&Cs, NDAs & contracts — new client confidentiality agreements (new recurring task)'},
+    {h:'4.9h', d:'PACO manual, SOPs & knowledge base updates'},
+    {h:'4.4h', d:'Miscellaneous admin — calendar, gifts, minor one-off items'},
+  ]},
+  {n:'Team meetings (weekly + 1:1s)',    h:126,col:'#7048e8',entries:[
+    {h:'111.6h',d:'Team / Office meetings — new meeting cadence in Feb, +21.6h vs January'},
+    {h:'12.5h', d:'1:1 client check-ins and review meetings'},
+    {h:'0.6h',  d:'Client feedback sessions'},
+  ]},
+  {n:'PACO ops & projects',              h:104,col:'#0ca678',entries:[
+    {h:'46.3h',d:'PACO internal projects — Portal, website, marketing materials, team projects'},
+    {h:'24.1h',d:'Emily Hilton task — management tasks including language test research'},
+    {h:'18.8h',d:'Jurema task — senior management tasks'},
+    {h:'13.0h',d:'Isabel task — project-specific management tasks'},
+  ]},
+  {n:'Accounting & invoicing (internal)',h:95, col:'#f59f00',entries:[
+    {h:'95.3h',d:'Invoice reconciliation, Stripe, payment tracking — down 15h vs January. First positive automation signal.'},
+  ]},
+  {n:'Client pipeline & CRM',            h:94, col:'#3b5bdb',entries:[
+    {h:'47.2h',d:'Mail Management Clients — client pipeline tracking, intake management'},
+    {h:'30.9h',d:'Client Management — Hubspot, CRM updates, status reporting'},
+    {h:'15.8h',d:'Sales / CRM — lead follow-ups, new client proposals'},
+  ]},
+];
+
+function buildDrill(data,elId){
+  const total=data.reduce((s,d)=>s+d.h,0);
+  const el=document.getElementById(elId);
+  el.innerHTML='';
+  data.forEach((cat,i)=>{
+    const pct=(cat.h/total*100).toFixed(0);
+    const uid=elId+'-'+i;
+    const div=document.createElement('div');
+    div.className='drill-block';
+    div.innerHTML=`
+      <div class="drill-hdr" onclick="toggleDrill('${uid}',this)">
+        <div class="drill-dot" style="background:${cat.col}"></div>
+        <span class="drill-nm">${cat.n}</span>
+        <span class="drill-h">${cat.h}h</span>
+        <span class="drill-pct">${pct}%</span>
+        <span class="drill-arr" id="arr-${uid}">▸</span>
+      </div>
+      <div class="drill-bar-bg"><div class="drill-bar-fill" style="width:${pct}%;background:${cat.col}"></div></div>
+      <div class="drill-entries" id="${uid}">
+        ${cat.entries.map(e=>`<div class="drill-entry"><span class="drill-eh">${e.h}</span><span class="drill-ed">${e.d}</span></div>`).join('')}
+      </div>`;
+    el.appendChild(div);
+  });
+}
+function toggleDrill(uid,hdr){
+  const el=document.getElementById(uid),arr=document.getElementById('arr-'+uid);
+  if(el.style.display==='block'){el.style.display='none';arr.textContent='▸';}
+  else{el.style.display='block';arr.textContent='▾';}
+}
+buildDrill(janUnbill,'janUnbillDrill');
+buildDrill(febUnbill,'febUnbillDrill');
+
+/* ── INSIGHT LISTS ── */
+function bIns(data,id){
+  document.getElementById(id).innerHTML=data.map(d=>`
+    <li><span class="ins-lbl">${d.l}</span><span class="ins-cnt">×${d.c}</span><span class="ins-h">${d.h}</span></li>`).join('');
+}
+bIns([
+  {l:'Package collection & delivery',        h:'103h',c:212},
+  {l:'Utility setup & management',           h:'77h', c:157},
+  {l:'Chase / follow-up communications',     h:'68h', c:236},
+  {l:'Task list & Trello management',        h:'72h', c:116},
+  {l:'Health check-up booking',             h:'37h', c:78},
+  {l:'Bank & statement management',          h:'48h', c:65},
+  {l:'Flight booking & management',          h:'31h', c:39},
+  {l:'Home maintenance coordination',        h:'30h', c:68},
+  {l:'Landlord / rental communication',      h:'31h', c:26},
+  {l:'Membership & subscription management', h:'29h', c:45},
+],'janIns');
+bIns([
+  {l:'Package collection & delivery',        h:'101h',c:170},
+  {l:'Utility setup & management',           h:'81h', c:138},
+  {l:'Task list & Trello management',        h:'65h', c:76},
+  {l:'Chase / follow-up communications',     h:'54h', c:157},
+  {l:'Membership & subscription management', h:'46h', c:47},
+  {l:'Bank & statement management',          h:'41h', c:45},
+  {l:'Contract drafting & review',           h:'39h', c:70},
+  {l:'Accounting & bookkeeping (client)',    h:'28h', c:35},
+  {l:'Property viewing arrangement',         h:'23h', c:18},
+  {l:'Medical appointment booking',          h:'21h', c:41},
+],'febIns');
+
+/* ── ACTION LISTS ── */
+function bAct(data,id){
+  document.getElementById(id).innerHTML=data.map(d=>`
+    <li><span class="act-num ${d.t||''}">${d.n}</span><span class="act-text">${d.txt}</span></li>`).join('');
+}
+bAct([
+  {n:1,t:'crit',txt:'<strong>Build a Package Management SOP immediately.</strong> 103h/month across 212 entries. Intake → client notification → runner dispatch → confirmation. Should be standard across all PAs.'},
+  {n:2,t:'crit',txt:'<strong>Utility management needs a playbook.</strong> 77h on EDP/MEO/EPAL/internet tasks. Most follow an identical pattern: call → negotiate/resolve → confirm → update client. A templated flow would halve time per task.'},
+  {n:3,t:'warn',txt:'<strong>Chase & follow-up at 236 entries in one month.</strong> This is the highest frequency task type. It signals too many tasks without defined owners or deadlines. Review task assignment discipline.'},
+  {n:4,t:'warn',txt:'<strong>Trello board management consuming 72h/month.</strong> Board updates are mostly mechanical. VA-routable with clear handover protocol. Identify 3 PAs spending most time here and trial VA delegation in Feb.'},
+  {n:5,t:'ok',  txt:'<strong>Travel & health tasks are strong SOP candidates.</strong> Flight booking (31h, 39 entries) and health check-ups (37h, 78 entries) follow repeatable patterns. Document the standard flow for both.'},
+],'janAct');
+bAct([
+  {n:1,t:'crit',txt:'<strong>Membership & contract tasks are surging.</strong> Memberships +59% to 46h, contracts +63% to 39h. Templates and standard approval flows needed. These are now top-5 client task types.'},
+  {n:2,t:'crit',txt:'<strong>Medical appointment booking doubled (10h → 21h).</strong> A clear SOP (clinic search → call → book → confirm → remind) would standardise execution and reduce PA time per booking significantly.'},
+  {n:3,t:'crit',txt:'<strong>Property viewing coordination is growing.</strong> 16h → 23h (+44%). With property management as PACO\'s fastest-growing service line, a property intake and viewing coordination workflow is overdue.'},
+  {n:4,t:'warn',txt:'<strong>Confirm LBB migration is complete.</strong> 19.8h one-off inflated Feb overhead. If this recurs in March, overhead target will be missed for a third consecutive month.'},
+  {n:5,t:'ok',  txt:'<strong>Accounting overhead fell 15h.</strong> First positive automation result. 110h → 95h. Continue and push toward the ≤55h target by Q2 through Zapier / Primavera integration.'},
+  {n:6,t:'ok',  txt:'<strong>Chase/follow-up comms fell 21%.</strong> 68h → 54h. Monitor whether this reflects improved task completion discipline or tasks simply not being followed up.'},
+],'febAct');
+
+/* ── CHARTS ── */
+function hBar(id,data,n){
+  const top=[...data].sort((a,b)=>b.h-a.h).slice(0,n||10);
+  new Chart(document.getElementById(id),{
+    type:'bar',
+    data:{labels:top.map(d=>d.n.length>30?d.n.slice(0,28)+'…':d.n),datasets:[{data:top.map(d=>d.h),backgroundColor:top.map(d=>d.col),borderRadius:4,borderWidth:0}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.raw+'h'}}},scales:{x:{ticks:{color:tc,font:{size:10},callback:v=>v+'h'},grid:{color:gc},border:{display:false}},y:{ticks:{color:tc,font:{size:10}},grid:{display:false},border:{display:false}}}}
+  });
+}
+hBar('janBillChart',janBill,10);
+hBar('febBillChart',febBill,10);
+
+new Chart(document.getElementById('cmpBillChart'),{
+  type:'bar',
+  data:{
+    labels:['Packages','Utility mgmt','Follow-up','Memberships','Contracts','Bank/finance','Health','Maintenance','Flights','Accounting'],
+    datasets:[
+      {label:'January', data:[103,77,68,29,24,48,37,30,31,27],backgroundColor:'#a5b4fc',borderRadius:3,borderWidth:0},
+      {label:'February',data:[101,81,54,46,39,41,21,18,18,28],backgroundColor:'#3b5bdb',borderRadius:3,borderWidth:0}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:11},color:tc}}},scales:{x:{ticks:{color:tc,font:{size:9},maxRotation:35},grid:{display:false},border:{display:false}},y:{ticks:{color:tc,font:{size:10},callback:v=>v+'h'},grid:{color:gc},border:{display:false}}}}
+});
+new Chart(document.getElementById('cmpUnbillChart'),{
+  type:'bar',
+  data:{
+    labels:['Int. Admin','Team Mtgs','Accounting','Client Pipeline','PACO Ops','Int. Comms','Recruitment','Marketing','Training'],
+    datasets:[
+      {label:'January', data:[138,117,110,104,63,55,32,11,18],backgroundColor:'#ced4da',borderRadius:3,borderWidth:0},
+      {label:'February',data:[163,126,95,94,104,54,31,22,21], backgroundColor:'#e03131',borderRadius:3,borderWidth:0}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:11},color:tc}}},scales:{x:{ticks:{color:tc,font:{size:9},maxRotation:35},grid:{display:false},border:{display:false}},y:{ticks:{color:tc,font:{size:10},callback:v=>v+'h'},grid:{color:gc},border:{display:false}}}}
+});
+
+/* ── PA NAMED PROFILES ── */
+const paProfiles = [
+  {
+    pa: 'Jurema', role: 'Senior PA / Management',
+    jan: { total: 19.0, unbillable: 19.0, billable: 0, entries: 9, score: 2.56, poorH: 17.0, poorCount: 4,
+      top5unbillable: [
+        {bucket:'Day organisation & team communications', h:13.7+1.9, desc:'"Organizing the day and tasks" (13.7h), "communication with the team" (1.9h)'},
+        {bucket:'Reviewing inbox', h:1.3, desc:'"Reviewing inbox" — no context on what was actioned'},
+        {bucket:'CTT payment chase', h:0.4, desc:'Good entry — specific task named'},
+        {bucket:'Placeholder / unlabelled', h:0.2, desc:'"..." — completely unloggable'},
+      ],
+      poorExamples: ['"Organizing the day and tasks" — 13.7h','Communication with the team" — 1.9h','"Reviewing inbox" — 1.3h','"..." — 0.2h'],
+      note: 'Jurema logs the largest single poor entry: 13.7h under "Organizing the day and tasks" — this is uninterpretable as a task record. All entries are internal overhead with zero billable work.',
+    },
+    feb: { total: 18.8, unbillable: 18.8, billable: 0, entries: 11, score: 3.18, poorH: 14.7, poorCount: 3,
+      top5unbillable: [
+        {bucket:'Organising the day and tasks', h:11.4, desc:'"Organizing the day and tasks" — same vague entry as January, 11.4h'},
+        {bucket:'Team communications', h:2.1, desc:'"communication with the team" — no specifics on topic or outcome'},
+        {bucket:'Client communications', h:1.2, desc:'"Communication with clients" — which clients, what about?'},
+        {bucket:'Client Status Report', h:1.5, desc:'Good entry — specific task named'},
+        {bucket:'Updating Trello', h:0.1, desc:'Too vague — which board, what was updated?'},
+      ],
+      poorExamples: ['"Organizing the day and tasks" — 11.4h','"communication with the team" — 2.1h','"Communication with clients" — 1.2h'],
+      note: 'Same pattern persists in February. "Organizing the day and tasks" remains the single largest entry (11.4h). Improved slightly from Jan (2.56 → 3.18) but still the lowest-scoring PA.',
+    }
+  },
+  {
+    pa: 'Emily Hilton', role: 'Head of Operations / Leadership',
+    jan: { total: 5.0, unbillable: 5.0, billable: 0, entries: 7, score: 3.14, poorH: 2.8, poorCount: 4,
+      top5unbillable: [
+        {bucket:'Research: Activities For Children', h:1.0, desc:'Good entry — "Research: Activities For Children - calls, research, excel, emails"'},
+        {bucket:'Hotel Check-In', h:0.9, desc:'"Hotel Check-In" — which hotel, for whom, what was resolved?'},
+        {bucket:'Car hire', h:0.7, desc:'"Car hire" — vendor? dates? for which client?'},
+        {bucket:'Purchase confirmation', h:0.7, desc:'"Purchase confirmation" — what purchase?'},
+        {bucket:'Dual sim', h:0.5, desc:'"Dual sim" — action unknown, context missing'},
+      ],
+      poorExamples: ['"Hotel Check-In" — 0.9h','"Car hire" — 0.7h','"Purchase confirmation" — 0.7h','"Dual sim" — 0.5h'],
+      note: 'Mix of good and poor entries. Best entries have full context. Poor entries are 2-word objects with no action or outcome. Jan has only 5h logged under named project.',
+    },
+    feb: { total: 24.1, unbillable: 24.1, billable: 0, entries: 12, score: 4.00, poorH: 1.3, poorCount: 2,
+      top5unbillable: [
+        {bucket:'A2-level Portuguese language test', h:7.3, desc:'"A2-level Portuguese language test" — clear and specific'},
+        {bucket:'Skipper Research', h:6.5, desc:'"Skipper Research - Emily Task" — good'},
+        {bucket:'Bike Hire Research', h:4.0, desc:'"Bike Hire Research - Emily Task" — good'},
+        {bucket:'Nanny', h:1.2, desc:'"Nanny" — 1.2h with no action, vendor, or status'},
+        {bucket:'Profile Picture', h:0.2, desc:'"Profile Picture" — action unclear'},
+      ],
+      poorExamples: ['"Nanny" — 1.2h (no action, vendor, or status)','"Profile Picture" — 0.2h (action unclear)'],
+      note: 'Significantly improved in February (3.14 → 4.00). Most entries are now specific and actionable. Two poor entries remain — "Nanny" at 1.2h is the main gap.',
+    }
+  },
+  {
+    pa: 'Isabel', role: 'PA',
+    jan: { total: 0, unbillable: 0, billable: 0, entries: 0, score: null, poorH: 0, poorCount: 0,
+      top5unbillable: [], poorExamples: [],
+      note: 'No named project entries in January. Isabel task project only appears in February data.',
+    },
+    feb: { total: 13.0, unbillable: 13.0, billable: 0, entries: 6, score: 4.67, poorH: 0, poorCount: 0,
+      top5unbillable: [
+        {bucket:'Meal Prep Service Google Sheet — Jared', h:4.0, desc:'Excellent — client named, deliverable named, format specified'},
+        {bucket:'Collect Clinics/Hospitals for Jared — Dermatologist & Ophthalmologist', h:2.9, desc:'Excellent — action + client + specific specialties named'},
+        {bucket:'Meal Prep Service — Jared', h:2.4, desc:'Good — task and client clear'},
+        {bucket:'Jewish Dinner Research (Jared)', h:1.8, desc:'Good — specific and contextual'},
+        {bucket:'Hair Removal Research (Jared)', h:1.2, desc:'Good — specific task'},
+      ],
+      poorExamples: [],
+      note: 'Highest quality score of all identifiable PAs (4.67/5). Zero poor entries. Isabel\'s logging is a strong positive example for the team — every entry names the client, the task, and enough context to understand what was done.',
+    }
+  },
+  {
+    pa: 'Célia', role: 'PA',
+    jan: { total: 0.3, unbillable: 0.3, billable: 0, entries: 1, score: 5.00, poorH: 0, poorCount: 0,
+      top5unbillable: [
+        {bucket:'Measure carpets', h:0.3, desc:'"Measure carpets - Célia\'s Task" — specific action, clear context'},
+      ],
+      poorExamples: [],
+      note: 'Only one entry in January but it is excellent quality. Insufficient data to draw conclusions.',
+    },
+    feb: { total: 1.9, unbillable: 1.9, billable: 0, entries: 2, score: 5.00, poorH: 0, poorCount: 0,
+      top5unbillable: [
+        {bucket:'Electrical Repairs: Waterproofing & Panel Restoration', h:1.7, desc:'Excellent — specific task type, technical detail, action clear'},
+        {bucket:'Completion of New Employee Form', h:0.2, desc:'Good — specific admin task named'},
+      ],
+      poorExamples: [],
+      note: 'Perfect score in both months. Very small sample (2 entries) but all are specific, detailed, and actionable. Good example for the team.',
+    }
+  },
+  {
+    pa: 'Aleksandra J', role: 'PA',
+    jan: { total: 4.2, unbillable: 0, billable: 4.2, entries: 14, score: 3.71, poorH: 1.6, poorCount: 3,
+      top5unbillable: [],
+      poorExamples: ['"Speakers" — 0.7h (object only, no action or context)','"Car documentation" — 0.7h','"EDP call" — 0.2h','"Communication" — 0.1h'],
+      note: 'Mix of strong and weak entries. Best entries are excellent — "DHL Shipment — organising shipping & payment / confirming details". Poor entries are object-only labels. Pattern: task type named but action and outcome missing.',
+    },
+    feb: { total: 0, unbillable: 0, billable: 0, entries: 0, score: null, poorH: 0, poorCount: 0,
+      top5unbillable: [], poorExamples: [],
+      note: 'Aleksandra J project does not appear in February data.',
+    }
+  },
+];
+
+function buildPACards(profiles) {
+  const el = document.getElementById('paCardsGrid');
+  el.innerHTML = profiles.map(p => {
+    const months = [
+      {label:'January', data: p.jan},
+      {label:'February', data: p.feb}
+    ];
+    return months.map(({label, data}) => {
+      if (!data || data.entries === 0) {
+        return `<div class="pa-card">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+            <div style="font-size:14px;font-weight:500;color:#1a1d27">${p.pa}</div>
+            <span style="font-size:11px;color:#8b90a7;font-weight:400">${p.role}</span>
+            <span style="font-size:10px;background:#f0f1f5;color:#8b90a7;padding:2px 7px;border-radius:10px;margin-left:auto">${label}</span>
+          </div>
+          <div style="font-size:12px;color:#b0b4c8;font-style:italic;padding:12px 0">${data.note}</div>
+        </div>`;
+      }
+      const scoreClass = data.score === null ? 'qs-3' : data.score >= 4.5 ? 'qs-5' : data.score >= 4 ? 'qs-4' : data.score >= 3.5 ? 'qs-3' : data.score >= 3 ? 'qs-2' : 'qs-1';
+      const barCol = data.score >= 4.5 ? '#2b8a3e' : data.score >= 4 ? '#3b5bdb' : data.score >= 3.5 ? '#f59f00' : data.score >= 3 ? '#e67700' : '#e03131';
+      const barW = data.score ? (data.score / 5 * 100).toFixed(0) : 0;
+      const top5html = data.top5unbillable.length > 0 ? `
+        <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#8b90a7;margin-bottom:6px">Top unbillable activities</div>
+        <ul style="list-style:none">
+          ${data.top5unbillable.slice(0,5).map((b,i) => `
+            <li style="font-size:12px;padding:5px 0;border-bottom:1px solid #f5f6f8;display:flex;gap:8px;">
+              <span style="font-family:'DM Mono',monospace;font-size:11px;color:#8b90a7;flex-shrink:0;width:32px;text-align:right">${b.h.toFixed(0)}h</span>
+              <span style="color:#5a5f79;flex:1;line-height:1.4">${b.bucket}</span>
+            </li>`).join('')}
+        </ul>` : '';
+      const poorHtml = data.poorExamples.length > 0 ? `
+        <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#8b90a7;margin:10px 0 6px">Vague entries to address</div>
+        <ul style="list-style:none">
+          ${data.poorExamples.map(e => `<li style="font-size:12px;color:#c92a2a;padding:4px 0;border-bottom:1px solid #f5f6f8;font-style:italic">${e}</li>`).join('')}
+        </ul>` : `<div style="font-size:12px;color:#2b8a3e;margin-top:8px;padding:8px;background:#ebfbee;border-radius:6px">✓ No poor quality entries this month</div>`;
+      return `<div class="pa-card">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:2px">
+          <div style="font-size:14px;font-weight:500;color:#1a1d27">${p.pa}</div>
+          <span style="font-size:11px;color:#8b90a7">${p.role}</span>
+          <span style="font-size:10px;background:#f0f1f5;color:#8b90a7;padding:2px 7px;border-radius:10px;margin-left:auto">${label}</span>
+        </div>
+        <div style="font-size:11px;color:#8b90a7;margin-bottom:10px">${data.entries} entries · ${data.total.toFixed(0)}h logged · ${data.unbillable.toFixed(0)}h internal</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
+          <div style="font-size:11px;color:#8b90a7">Description quality</div>
+          ${data.score ? `<span class="qs ${scoreClass}">${data.score.toFixed(2)}/5</span>` : '<span class="qs qs-3">n/a</span>'}
+        </div>
+        <div class="score-bar-bg"><div class="score-bar-fill" style="width:${barW}%;background:${barCol}"></div></div>
+        <div style="font-size:12px;color:#5a5f79;margin-bottom:12px;line-height:1.5;font-style:italic">${data.note}</div>
+        ${top5html}
+        ${poorHtml}
+      </div>`;
+    }).join('');
+  }).join('');
+}
+buildPACards(paProfiles);
+
+</script>
+</body>
+</html>
